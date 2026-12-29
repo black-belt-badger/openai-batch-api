@@ -1,0 +1,25 @@
+cabal-version: 3.0
+name: openai-batch-api
+version: 0.1.0.0
+synopsis: Pure OpenAI Batch job and Responses JSONL models
+license: MIT
+license-file: LICENSE
+build-type: Simple
+extra-source-files: test/fixtures/*.json test/fixtures/*.jsonl
+
+common settings
+  default-language: Haskell2010
+  ghc-options: -Wall -Werror
+  build-depends: base >=4.20 && <5, aeson >=2, bytestring, containers, text, openai-responses-api ==0.1.0.0
+
+library
+  import: settings
+  hs-source-dirs: src
+  exposed-modules: OpenAI.Batch, OpenAI.Batch.JSONL
+
+test-suite fixtures
+  import: settings
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is: Main.hs
+  build-depends: openai-batch-api, hspec
