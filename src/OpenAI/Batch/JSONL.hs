@@ -6,6 +6,7 @@ module OpenAI.Batch.JSONL
 
 import Control.Monad (unless, when)
 import Data.Aeson hiding (Result, Success)
+import Data.Aeson.Types (parseEither)
 import qualified Data.ByteString as BS
 import qualified Data.ByteString.Char8 as B
 import qualified Data.ByteString.Lazy as L
@@ -26,14 +27,15 @@ instance FromJSON InputRow where
 
 data RowError = RowError { errorLine :: Int, problem :: String } deriving (Eq, Show)
 
-validateInputs :: [InputRow] -> Either RowError ()
-validateInputs [] = Left (RowError 1 "empty batch")
-validateInputs rows = go 1 S.empty Nothing rows
+validateInputs :: (a -> Either String InputRow) -> [a] -> Either RowError ()
+validateInputs _ [] = Left (RowError 1 "empty batch")
+validateInputs readRow rows = go 1 S.empty Nothing rows
   where
     go _ _ _ [] = Right ()
-    go n seen previousModel (InputRow key req : rest) = do
+    go n seen previousModel (row : rest) = do
       let reject = Left . RowError n
       when (n > 50000) (reject "batch exceeds 50000 requests")
+      InputRow key req <- either reject Right (readRow row)
       when (S.member key seen) (reject "duplicate custom_id")
       when (R.createResponseStream req == R.Present (Just True)) (reject "stream=true")
       case R.createResponseModel req of
@@ -44,10 +46,11 @@ validateInputs rows = go 1 S.empty Nothing rows
 -- | UTF-8 bytes with one LF-terminated JSON object per request.
 encodeInputs :: [InputRow] -> Either RowError BS.ByteString
 encodeInputs rows = do
-  validateInputs rows
-  let encodeRow (InputRow key req) = L.toStrict $ encode $ object
+  let wireRow (InputRow key req) = object
         ["custom_id" .= key, "method" .= String "POST", "url" .= String "/v1/responses", "body" .= req]
-      bytes = B.unlines (map encodeRow rows)
+      wireRows = map wireRow rows
+  validateInputs (parseEither parseJSON) wireRows
+  let bytes = B.unlines (map (L.toStrict . encode) wireRows)
   checkSize bytes
   pure bytes
 
@@ -62,7 +65,7 @@ decodeInputs :: BS.ByteString -> Either RowError [InputRow]
 decodeInputs bytes = do
   checkSize bytes
   rows <- decodeLines bytes
-  validateInputs rows
+  validateInputs Right rows
   pure rows
 
 data Result = Success Int Text R.Response | HttpFailure Int Text Value | RequestFailure Text Text

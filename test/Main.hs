@@ -2,6 +2,7 @@
 import Data.Aeson hiding (Result, Success)
 import qualified Data.ByteString.Char8 as B
 import Data.Either (isLeft)
+import Data.List (isInfixOf)
 import qualified Data.Map.Strict as M
 import qualified Data.Set as S
 import OpenAI.Batch
@@ -51,6 +52,18 @@ main = hspec $ do
       `shouldBe` map eitherDecodeStrict' (B.lines fixture)
     B.last bytes `shouldBe` '\n'
     decodeInputs (B.intercalate "\r\n" (B.lines fixture)) `shouldBe` Right rows
+  it "rejects max_output_tokens of 1 in the second outgoing Responses body" $ do
+    let request = R.textCreate "fixture" "x"
+        rows limitValue =
+          [ InputRow (CustomId "one") request
+          , InputRow (CustomId "two") request{R.createResponseMaxOutputTokens=R.Present (Just limitValue)}
+          ]
+    case encodeInputs (rows 1) of
+      Left (RowError n reason) -> do
+        n `shouldBe` 2
+        reason `shouldSatisfy` isInfixOf "max_output_tokens"
+      Right _ -> expectationFailure "writer accepted max_output_tokens=1"
+    (encodeInputs (rows 16) >>= decodeInputs) `shouldBe` Right (rows 16)
   it "rejects malformed, duplicate, streaming, mixed-model and misrouted inputs" $ do
     fixture <- B.readFile "test/fixtures/inputs.jsonl"
     let first = B.takeWhile (/= '\n') fixture
