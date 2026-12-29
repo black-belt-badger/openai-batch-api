@@ -1,0 +1,7 @@
+snapshot: lts-24.67
+compiler: ghc-9.10.3
+packages:
+  - .
+extra-deps:
+  - git: https://github.com/black-belt-badger/openai-responses-api.git
+    commit: 1219d52d39a02a5f7f91969345c560e2e65cdbac

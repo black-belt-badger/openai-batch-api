@@ -1,0 +1,119 @@
+{
+  "object": "list",
+  "has_more": false,
+  "first_id": "b0",
+  "last_id": "b8",
+  "data": [
+    {
+      "object": "batch",
+      "endpoint": "/v1/responses",
+      "input_file_id": "file-input",
+      "completion_window": "24h",
+      "created_at": 1700000000,
+      "id": "b0",
+      "status": "validating"
+    },
+    {
+      "object": "batch",
+      "endpoint": "/v1/responses",
+      "input_file_id": "file-input",
+      "completion_window": "24h",
+      "created_at": 1700000000,
+      "id": "b1",
+      "status": "in_progress",
+      "request_counts": {
+        "total": 2,
+        "completed": 1,
+        "failed": 0
+      }
+    },
+    {
+      "object": "batch",
+      "endpoint": "/v1/responses",
+      "input_file_id": "file-input",
+      "completion_window": "24h",
+      "created_at": 1700000000,
+      "id": "b2",
+      "status": "cancelling",
+      "cancelling_at": 1700000200
+    },
+    {
+      "object": "batch",
+      "endpoint": "/v1/responses",
+      "input_file_id": "file-input",
+      "completion_window": "24h",
+      "created_at": 1700000000,
+      "id": "b3",
+      "status": "cancelled",
+      "output_file_id": "file-partial",
+      "error_file_id": null
+    },
+    {
+      "object": "batch",
+      "endpoint": "/v1/responses",
+      "input_file_id": "file-input",
+      "completion_window": "24h",
+      "created_at": 1700000000,
+      "id": "b4",
+      "status": "failed",
+      "errors": {
+        "object": "list",
+        "data": [
+          {
+            "code": "invalid_json",
+            "param": null,
+            "line": 2
+          }
+        ]
+      }
+    },
+    {
+      "object": "batch",
+      "endpoint": "/v1/responses",
+      "input_file_id": "file-input",
+      "completion_window": "24h",
+      "created_at": 1700000000,
+      "id": "b5",
+      "status": "expired",
+      "error_file_id": "file-errors"
+    },
+    {
+      "object": "batch",
+      "endpoint": "/v1/responses",
+      "input_file_id": "file-input",
+      "completion_window": "24h",
+      "created_at": 1700000000,
+      "id": "b6",
+      "status": "finalizing"
+    },
+    {
+      "object": "batch",
+      "endpoint": "/v1/responses",
+      "input_file_id": "file-input",
+      "completion_window": "24h",
+      "created_at": 1700000000,
+      "id": "b7",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 12,
+        "input_tokens_details": {
+          "cached_tokens": 3
+        },
+        "output_tokens": 4,
+        "output_tokens_details": {
+          "reasoning_tokens": 2
+        },
+        "total_tokens": 16
+      }
+    },
+    {
+      "object": "batch",
+      "endpoint": "/v1/future",
+      "input_file_id": "file-input",
+      "completion_window": "24h",
+      "created_at": 1700000000,
+      "id": "b8",
+      "status": "future_status"
+    }
+  ]
+}
