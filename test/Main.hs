@@ -92,3 +92,14 @@ main = hspec $ do
     fmap (map result) (decodeResults (frame (http "400") "null")) `shouldBe` Right [HttpFailure 400 "q" (object [])]
     mapM_ (\b -> decodeResults b `shouldSatisfy` isLeft)
       [frame "null" "null",frame (http "400") "{}",frame (http "200") "null","{}\n{"]
+  it "rejects a completed Batch row with a Responses incomplete reason" $ do
+    fixture <- B.readFile "test/fixtures/results.jsonl"
+    let completedRow = B.takeWhile (/= '\n') fixture
+        (prefix, field) = B.breakSubstring "\"incomplete_details\":null" completedRow
+        inconsistent = prefix <> "\"incomplete_details\":{\"reason\":\"max_output_tokens\"}"
+          <> B.drop (B.length "\"incomplete_details\":null") field
+    case decodeResults (B.unlines [completedRow, inconsistent]) of
+      Left (RowError rowNumber reason) -> do
+        rowNumber `shouldBe` 2
+        reason `shouldSatisfy` isInfixOf "incomplete"
+      Right rows -> expectationFailure ("accepted an inconsistent Responses outcome: " ++ show rows)
